@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Maram ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #06060b;
+      --bg2: #160814;
+      --pink: #ff4f9a;
+      --pink-soft: rgba(255,79,154,0.18);
+      --white: #ffffff;
+      --muted: rgba(255,255,255,0.82);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #2a1024 0%, var(--bg1) 45%, #020205 100%);
+      font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: var(--white);
+      touch-action: pan-y;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,100,170,0.12), transparent 25%),
+        radial-gradient(circle at 80% 30%, rgba(255,180,220,0.08), transparent 20%),
+        radial-gradient(circle at 50% 80%, rgba(255,90,140,0.10), transparent 22%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .screen.show {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+    .hidden { display: none !important; }
+
+    #tapOverlay {
+      opacity: 1;
+      transform: none;
+      z-index: 30;
+      pointer-events: auto;
+      background: linear-gradient(180deg, rgba(0,0,0,0.60), rgba(0,0,0,0.78));
+      backdrop-filter: blur(8px);
+    }
+    .tap-card {
+      width: min(92vw, 430px);
+      padding: 28px 22px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    .tap-heart {
+      font-size: 44px;
+      margin-bottom: 12px;
+      animation: heartbeat 1.2s infinite;
+      filter: drop-shadow(0 0 12px rgba(255,79,154,0.55));
+    }
+    .tap-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .tap-sub {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+    .tap-btn {
+      border: none;
+      outline: none;
+      border-radius: 999px;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #ff5fa7, #ff2f84);
+      color: white;
+      font-size: 1rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(255, 63, 137, 0.35);
+    }
+
+    #countdown {
+      font-size: clamp(4rem, 16vw, 8rem);
+      font-weight: 700;
+      text-shadow: 0 0 20px rgba(255, 120, 180, 0.35), 0 0 55px rgba(255, 70, 140, 0.18);
+      letter-spacing: 0.04em;
+    }
+
+    .card {
+      width: min(92vw, 780px);
+      padding: 28px 22px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 20px 70px rgba(0,0,0,0.35);
+      backdrop-filter: blur(10px);
+    }
+    #titleScreen .card { max-width: 760px; }
+    #messageScreen .card { max-width: 880px; }
+
+    .main-title {
+      font-size: clamp(1.8rem, 7vw, 3.4rem);
+      line-height: 1.22;
+      font-weight: 700;
+      margin: 0;
+      text-shadow: 0 0 22px rgba(255, 92, 162, 0.22);
+    }
+    .message {
+      font-size: clamp(1rem, 4.2vw, 1.45rem);
+      line-height: 1.9;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    #sliderScreen {
+      z-index: 8;
+      padding: 18px 14px 28px;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+    .slider-wrap {
+      width: min(94vw, 860px);
+      position: relative;
+      z-index: 10;
+    }
+    .slider-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: rgba(255,255,255,0.95);
+      margin-bottom: 10px;
+      text-shadow: 0 0 12px rgba(255,79,154,0.22);
+    }
+    .slider-sub {
+      text-align: center;
+      font-size: 0.92rem;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 14px;
+    }
+    .viewport {
+      overflow: hidden;
+      width: 100%;
+      border-radius: 26px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+      touch-action: pan-y;
+    }
+    .track {
+      display: flex;
+      width: 100%;
+      transition: transform 0.45s ease;
+      will-change: transform;
+    }
+    .slide {
+      min-width: 100%;
+      padding: 16px;
+    }
+    .slide-card {
+      position: relative;
+      width: 100%;
+      height: min(70vh, 540px);
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide-card img {
+      width: 65%;
+      height: auto;
+      object-fit: cover;
+      display: block;
+    }
+    .slide-label {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
+      font-size: 0.9rem;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(10,10,18,0.45);
+      color: white;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      z-index: 12;
+    }
+    .nav-btn.left { left: 10px; }
+    .nav-btn.right { right: 10px; }
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.35);
+      transition: transform .25s ease, background .25s ease;
+    }
+    .dot.active {
+      background: var(--pink);
+      transform: scale(1.35);
+      box-shadow: 0 0 14px rgba(255,79,154,0.5);
+    }
+
+    .heart {
+      position: fixed;
+      bottom: -40px;
+      color: rgba(255, 130, 185, 0.28);
+      font-size: 16px;
+      animation: floatUp linear forwards;
+      pointer-events: none;
+      z-index: 2;
+      user-select: none;
+      text-shadow: 0 0 14px rgba(255,79,154,0.22);
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9) rotate(0deg); opacity: 0; }
+      12% { opacity: 1; }
+      100% { transform: translateY(-110vh) scale(1.45) rotate(14deg); opacity: 0; }
+    }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.08); }
+      30% { transform: scale(0.98); }
+      45% { transform: scale(1.08); }
+      60% { transform: scale(1); }
+    }
+
+    @media (max-width: 600px) {
+      .slide-card { height: 60vh; }
+      .nav-btn { width: 40px; height: 40px; }
+      .slide { padding: 10px; }
+      .card { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="song.mp3" preload="auto" loop></audio>
+
+  <div id="tapOverlay" class="screen show">
+    <div class="tap-card">
+      <div class="tap-heart">❤️</div>
+      <div class="tap-title">A little surprise for Maram</div>
+      <div class="tap-sub">Tap to start the countdown, music, hearts, and memories.</div>
+      <button id="startBtn" class="tap-btn">Tap to open</button>
+    </div>
+  </div>
+
+  <div id="countdownScreen" class="screen hidden">
+    <div id="countdown">3</div>
+  </div>
+
+  <div id="titleScreen" class="screen hidden">
+    <div class="card">
+      <h1 class="main-title">To My lovely Future wife Maram ❤️</h1>
+    </div>
+  </div>
+
+  <div id="messageScreen" class="screen hidden">
+    <div class="card">
+      <p class="message">A small thing I made for you to make you smile. I gathered some unforgettable memories. I hope you enjoy it. ❤️</p>
+    </div>
+  </div>
+
+  <div id="sliderScreen" class="screen hidden">
+    <div class="slider-wrap">
+      <div class="slider-title">Swipe right or left for the next memory ❤️</div>
+      <div class="slider-sub">You can also tap the arrows.</div>
+      <div class="viewport" id="viewport">
+        <button class="nav-btn left" id="prevBtn" aria-label="Previous image">❮</button>
+        <div class="track" id="track"></div>
+        <button class="nav-btn right" id="nextBtn" aria-label="Next image">❯</button>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </div>
+
+  <script>
+    const imageFiles = [
+      'images/1.jpg','images/2.jpg','images/3.jpg','images/4.jpg',
+      'images/5.jpg','images/6.jpg','images/7.jpg','images/8.jpg'
+    ];
+
+    const tapOverlay = document.getElementById('tapOverlay');
+    const countdownScreen = document.getElementById('countdownScreen');
+    const titleScreen = document.getElementById('titleScreen');
+    const messageScreen = document.getElementById('messageScreen');
+    const sliderScreen = document.getElementById('sliderScreen');
+    const countdownEl = document.getElementById('countdown');
+    const bgMusic = document.getElementById('bgMusic');
+    const startBtn = document.getElementById('startBtn');
+    const track = document.getElementById('track');
+    const dotsWrap = document.getElementById('dots');
+    const viewport = document.getElementById('viewport');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let currentIndex = 0;
+    let startX = 0;
+    let currentTranslate = 0;
+    let prevTranslate = 0;
+    let isDragging = false;
+    let heartsTimer = null;
+
+    function showScreen(el) {
+      [countdownScreen, titleScreen, messageScreen, sliderScreen].forEach(screen => {
+        screen.classList.add('hidden');
+        screen.classList.remove('show');
+      });
+      el.classList.remove('hidden');
+      requestAnimationFrame(() => el.classList.add('show'));
+    }
+
+    function hideOverlay() {
+      tapOverlay.classList.remove('show');
+      setTimeout(() => tapOverlay.classList.add('hidden'), 500);
+    }
+
+    function delay(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function startHearts() {
+      if (heartsTimer) return;
+      heartsTimer = setInterval(() => {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.textContent = Math.random() > 0.5 ? '❤' : '♡';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.fontSize = (14 + Math.random() * 22) + 'px';
+        heart.style.animationDuration = (6 + Math.random() * 5) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 11500);
+      }, 520);
+    }
+
+    async function runSequence() {
+      hideOverlay();
+      try { await bgMusic.play(); } catch(e) {}
+      startHearts();
+
+      showScreen(countdownScreen);
+      const numbers = ['3', '2', '1'];
+      for (const n of numbers) {
+        countdownEl.style.opacity = '0';
+        countdownEl.style.transform = 'scale(0.7)';
+        await delay(70);
+        countdownEl.textContent = n;
+        countdownEl.style.transition = 'opacity .2s ease, transform .2s ease';
+        countdownEl.style.opacity = '1';
+        countdownEl.style.transform = 'scale(1)';
+        await delay(780);
+      }
+
+      showScreen(titleScreen);
+      await delay(5000);
+      showScreen(messageScreen);
+      await delay(8000);
+      buildSlides();
+      showScreen(sliderScreen);
+    }
+
+    function buildSlides() {
+      if (track.children.length) return;
+      imageFiles.forEach((src, i) => {
+        const slide = document.createElement('div');
+        slide.className = 'slide';
+        slide.innerHTML = `
+          <div class="slide-card">
+            <img src="${src}" alt="Memory ${i+1}" loading="eager">
+            <div class="slide-label">Memory ${i+1} / ${imageFiles.length}</div>
+          </div>
+        `;
+        track.appendChild(slide);
+
+        const dot = document.createElement('div');
+        dot.className = 'dot' + (i === 0 ? ' active' : '');
+        dotsWrap.appendChild(dot);
+      });
+      updateSlider();
+    }
+
+    function updateSlider() {
+      track.style.transition = 'transform .45s ease';
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      [...dotsWrap.children].forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentIndex);
+      });
+    }
+
+    function clampIndex() {
+      if (currentIndex < 0) currentIndex = 0;
+      if (currentIndex > imageFiles.length - 1) currentIndex = imageFiles.length - 1;
+    }
+
+    prevBtn.addEventListener('click', () => {
+      currentIndex -= 1;
+      clampIndex();
+      updateSlider();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      currentIndex += 1;
+      clampIndex();
+      updateSlider();
+    });
+
+    function getPositionX(e) {
+      return e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+    }
+
+    function touchStart(e) {
+      startX = getPositionX(e);
+      isDragging = true;
+      currentTranslate = -currentIndex * viewport.clientWidth;
+      prevTranslate = currentTranslate;
+      track.style.transition = 'none';
+    }
+
+    function touchMove(e) {
+      if (!isDragging) return;
+      const currentPosition = getPositionX(e);
+      currentTranslate = prevTranslate + currentPosition - startX;
+      track.style.transform = `translateX(${currentTranslate}px)`;
+    }
+
+    function touchEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      const movedBy = currentTranslate - prevTranslate;
+      if (movedBy < -60 && currentIndex < imageFiles.length - 1) currentIndex += 1;
+      if (movedBy > 60 && currentIndex > 0) currentIndex -= 1;
+      updateSlider();
+    }
+
+    viewport.addEventListener('touchstart', touchStart, { passive: true });
+    viewport.addEventListener('touchmove', touchMove, { passive: true });
+    viewport.addEventListener('touchend', touchEnd);
+    viewport.addEventListener('mousedown', touchStart);
+    viewport.addEventListener('mousemove', touchMove);
+    viewport.addEventListener('mouseup', touchEnd);
+    viewport.addEventListener('mouseleave', touchEnd);
+
+    startBtn.addEventListener('click', runSequence);
+  </script>
+</body>
+</html>
